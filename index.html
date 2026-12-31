@@ -136,7 +136,7 @@ button,select{font:inherit}button{cursor:pointer}
 
   <section class="scene media-scene" id="roseScene">
     <div><div class="eyebrow">A FLOWER FOR YOU</div>
-      <div class="media-frame"><video id="roseVideo" src="rose.mp4" playsinline muted loop></video></div>
+      <div class="media-frame"><video id="roseVideo" src="rose.mp4" playsinline muted loop autoplay></video></div>
       <div class="media-caption">hedhy ahla warda la7la warda fi hyaty🌹🫵</div>
       <button class="primary" id="toSong">🥹✨ rosi hna habibi</button>
       <p class="media-help">ضعي فيديو الوردة المتفتحة باسم rose.mp4 داخل نفس مجلد الموقع.</p>
@@ -153,12 +153,22 @@ button,select{font:inherit}button{cursor:pointer}
       </div>
       <button class="primary" id="toOrange">Zidii rosii hna hayaty🧜🏻‍♀️🫶</button>
       <p class="media-help">ضعي ملف الأغنية باسم song.mp3 داخل مجلد الموقع. التشغيل يبدأ بعد أول تفاعل مسموح.</p>
+ <div class="music-player">
+  <iframe
+    width="100%"
+    height="152"
+    src="https://www.youtube.com/embed/7rhhKsvtArk"
+    title="Our song"
+    allow="autoplay; encrypted-media"
+    allowfullscreen>
+  </iframe>
+</div>
     </div>
   </section>
 
   <section class="scene media-scene" id="orangeScene">
     <div><div class="eyebrow">A LITTLE ORANGE SURPRISE</div>
-      <div class="media-frame"><video id="orangeVideo" src="orange.mp4" playsinline muted loop></video></div>
+      <div class="media-frame"><video id="orangeVideo" src="orange.mp4" playsinline muted loop autoplay></video></div>
       <div class="media-caption">hkayt deniz kızı 🧜🏻‍♀️😍w fraiza 🍓bdt mn hna</div>
       <button class="primary" id="toOcean">🌹💖zidii hta hna glbouchty</button>
       <p class="media-help">ضعي فيديو برتقالة حقيقية تنقسم إلى نصفين باسم orange.mp4 داخل نفس المجلد.</p>
@@ -170,13 +180,15 @@ button,select{font:inherit}button{cursor:pointer}
     <div style="position:relative;z-index:2"><div class="eyebrow">A QUIET PLACE BY THE SEA</div>
       <div class="media-caption">ahlaa blasaa eand deniztyy🌊💖</div>
       <button class="primary" id="toHorse">♾️❤️jss ktrt zidi hna hbb</button>
-      <p class="media-help">هذا مشهد أمواج مؤقت؛ سنستبدله بفيديو بحر واقعي باسم ocean.mp4.</p>
+    <div class="media-frame">
+  <video src="ocean.mp4" playsinline muted loop autoplay></video>
+</div>
     </div>
   </section>
 
   <section class="scene media-scene" id="horseScene">
     <div><div class="eyebrow">A MOMENT IN MOTION</div>
-      <div class="media-frame"><video id="horseVideo" src="horse.mp4" playsinline muted loop></video></div>
+      <div class="media-frame"><video id="horseVideo" src="horse.mp4" playsinline muted loop autoplay></video></div>
       <div class="media-caption">zeama thbi 😍🙂lhsan aktr mn fraiza</div>
       <button class="primary" id="toFinal">Hedhy lkhra deniztyy😍</button>
       <p class="media-help">ضعي فيديو حصان يركض باسم horse.mp4 داخل نفس المجلد.</p>
@@ -218,6 +230,7 @@ const finalText=`Deniztyy lghalyaa hob hyatyy wglbyy amirtyy l3sall ahlaa sodfaa
 const paragraphs=finalText.split(/(?<=\\.)\\s+/);let p=0;
 $('finalLetter').textContent='';function addParagraph(){if(p>=paragraphs.length){$('finalLetter').textContent=finalText;return}let d=document.createElement('p');d.textContent=paragraphs[p++];$('finalLetter').append(d);setTimeout(addParagraph,900)}$('toFinal').addEventListener('click',()=>{show('finalScene');setTimeout(addParagraph,500)});
 </script>
+
 </body>
 </html>'''
 path = Path("/mnt/data/index.html")
