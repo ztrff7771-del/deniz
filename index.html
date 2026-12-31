@@ -1,0 +1,225 @@
+from pathlib import Path
+
+html = r'''<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080609">
+<title>Our Little World</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:wght@400;500;600&display=swap');
+:root{--red:#e83c58;--pink:#ff9eb4;--gold:#e8c98b;--ink:#080609}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--ink);color:#fff;font-family:'Amiri',serif;overflow-x:hidden}
+body{background:radial-gradient(ellipse at 50% 20%,#28101c 0,#100910 42%,#050507 100%);min-height:100vh}
+button,select{font:inherit}button{cursor:pointer}
+#app{min-height:100vh;position:relative;isolation:isolate}
+.scene{min-height:100vh;display:none;position:relative;overflow:hidden;padding:28px 18px 44px;align-items:center;justify-content:center;text-align:center}
+.scene.active{display:flex;animation:sceneIn 1.15s cubic-bezier(.2,.75,.2,1) both}
+@keyframes sceneIn{from{opacity:0;filter:blur(12px);transform:scale(1.025)}to{opacity:1;filter:blur(0);transform:scale(1)}}
+.eyebrow{font:500 12px 'Cormorant Garamond',serif;letter-spacing:.35em;text-transform:uppercase;color:var(--gold)}
+.goldline{width:72px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:18px auto}
+.glass{background:linear-gradient(145deg,rgba(255,255,255,.09),rgba(255,255,255,.025));border:1px solid rgba(255,220,225,.18);box-shadow:0 25px 90px #0009,inset 0 1px #ffffff16;backdrop-filter:blur(18px)}
+.primary{border:1px solid #e8c98b88;color:#fff;background:linear-gradient(120deg,#8e243b,#d34b62 55%,#702038);padding:13px 30px;border-radius:999px;box-shadow:0 8px 35px #c02d4b44;letter-spacing:.04em;transition:.35s}
+.primary:hover{transform:translateY(-3px);box-shadow:0 12px 45px #e83c5866}
+.smallnote{font-size:13px;color:#d6bfc6;opacity:.8}
+#envelopeScene{background:radial-gradient(ellipse at 50% 65%,#54182755,transparent 45%)}
+.envelope-wrap{width:min(88vw,430px);height:340px;position:relative;display:grid;place-items:center;perspective:1000px}
+.envelope{width:min(82vw,360px);height:225px;position:relative;transform-style:preserve-3d;filter:drop-shadow(0 28px 30px #0009);transition:transform 1s}
+.env-back{position:absolute;inset:0;background:linear-gradient(145deg,#4c1b2c,#170d16);border:1px solid #d9a7a755;border-radius:8px}
+.env-front{position:absolute;inset:0;background:linear-gradient(145deg,#7b2a40,#351522);clip-path:polygon(0 0,50% 58%,100% 0,100% 100%,0 100%);border-radius:8px}
+.env-flap{position:absolute;inset:0;background:linear-gradient(145deg,#a3455a,#5b1c31);clip-path:polygon(0 0,100% 0,50% 59%);transform-origin:top;transition:transform 1s cubic-bezier(.2,.8,.2,1);z-index:3}
+.seal{position:absolute;z-index:4;top:50%;left:50%;transform:translate(-50%,-5%);width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#ff9ca9,#a51f3d 65%,#581126);box-shadow:0 4px 20px #0009,inset 0 2px 5px #fff6;border:1px solid #ffb9c077;font-size:23px}
+.envelope.open .env-flap{transform:rotateX(180deg);z-index:0}
+.envelope.open{transform:translateY(90px) scale(.92);opacity:.25}
+.envelope.open .seal{opacity:0;transition:.3s}
+.envelope-label{position:absolute;z-index:5;top:28px;left:0;right:0;font:600 21px 'Cormorant Garamond',serif;color:#ffe8e9;text-shadow:0 2px 12px #000}
+.envelope-wrap:after{content:"";position:absolute;width:330px;height:70px;bottom:12px;background:#e83c5830;filter:blur(35px);border-radius:50%}
+.lock-card{width:min(92vw,420px);padding:30px 22px;border-radius:24px;position:relative;z-index:2}
+.lock-icon{font-size:30px;color:var(--gold);margin-bottom:12px}
+.date-row{display:flex;gap:9px;justify-content:center;margin:24px 0;direction:ltr}
+.date-row select{width:31%;padding:13px 8px;border-radius:12px;background:#180e17;color:#fff;border:1px solid #c78a9877;text-align:center}
+.error{height:22px;color:#ff8fa3;font-size:14px}
+.welcome-title{font:600 clamp(30px,7vw,58px) 'Cormorant Garamond',serif;color:#ffe8ee;text-shadow:0 0 25px #ff527e99,0 0 65px #f32c5a55;animation:glow 3s ease-in-out infinite alternate}
+@keyframes glow{to{text-shadow:0 0 35px #ff527e,0 0 90px #f32c5a99}}
+#heartsScene{background:radial-gradient(ellipse at center,#2b0d1b,#080609 72%)}
+.heart-field{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.heart{position:absolute;pointer-events:auto;border:1px solid #ffb1c42b;background:linear-gradient(145deg,#ff7897e8,#a90e3eec 70%,#560d2a);color:#fff;min-width:76px;min-height:67px;padding:13px 9px 9px;display:grid;place-items:center;clip-path:path("M 38 65 C 28 55 0 39 0 20 C 0 0 25 -5 38 14 C 51 -5 76 0 76 20 C 76 39 48 55 38 65");font:600 11px 'Cormorant Garamond',serif;text-shadow:0 1px 6px #4b001c;filter:drop-shadow(0 7px 9px #f02c5b44);animation:floatHeart var(--dur,8s) ease-in-out infinite alternate;transform:rotate(var(--rot,0deg));}
+.heart:active{filter:brightness(1.5) drop-shadow(0 0 20px #ff7396)}
+@keyframes floatHeart{from{translate:0 14px;rotate:-5deg}to{translate:0 -22px;rotate:5deg}}
+.burst{position:absolute;pointer-events:none;color:#ff9ab0;font-size:17px;animation:burst .9s ease-out forwards}
+@keyframes burst{to{transform:translate(var(--x),var(--y)) scale(.1) rotate(120deg);opacity:0}}
+.big-heart{font-size:clamp(90px,24vw,160px);line-height:1;filter:drop-shadow(0 0 24px #ff174caa);animation:heartbeat 1.35s infinite;cursor:pointer}
+@keyframes heartbeat{0%,100%{transform:scale(1)}15%{transform:scale(1.09)}30%{transform:scale(1)}45%{transform:scale(1.05)}}
+.type-text{max-width:780px;margin:22px auto;font-size:clamp(20px,4vw,30px);line-height:2;color:#ffe7ed;white-space:pre-wrap}
+.reveal-text{opacity:0;transform:translateY(15px);animation:reveal .9s .25s forwards}
+@keyframes reveal{to{opacity:1;transform:none}}
+.media-scene{background:radial-gradient(ellipse at 50% 80%,#521a2b66,transparent 55%),#080609}
+.media-frame{width:min(92vw,850px);height:min(58vh,540px);min-height:280px;border-radius:25px;overflow:hidden;position:relative;border:1px solid #f3c1c344;box-shadow:0 30px 100px #000b,0 0 55px #e83c5822;background:#120b11}
+.media-frame video,.media-frame img{width:100%;height:100%;object-fit:cover;display:block}
+.media-frame:after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,#080609aa);pointer-events:none}
+.media-caption{font-size:clamp(20px,4vw,29px);color:#ffe7ec;text-shadow:0 2px 15px #000;margin:18px 0 24px}
+.media-help{font-size:12px;color:#d7bdc6;max-width:560px;margin:12px auto;line-height:1.8}
+.music-pill{position:fixed;z-index:20;top:14px;left:14px;display:none;align-items:center;gap:9px;padding:9px 13px;border-radius:30px;background:#140d16d9;border:1px solid #e8c98b55;color:#fff;font-size:12px;backdrop-filter:blur(12px)}
+.music-pill.show{display:flex}.music-dot{width:7px;height:7px;background:#f16c88;border-radius:50%;box-shadow:0 0 12px #f16c88;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.3}}
+.ocean{background:linear-gradient(#080c1c 0%,#141a31 45%,#182b40 46%,#07111e 100%)}
+.ocean:before{content:"";position:absolute;top:12%;left:calc(50% - 48px);width:96px;height:96px;border-radius:50%;background:#fff0c9;box-shadow:0 0 45px #fff0c988,0 0 120px #fff0c933}
+.wave{position:absolute;left:-15%;width:130%;height:160px;bottom:12%;border-radius:45%;background:linear-gradient(180deg,#9ac6d455,#0b263caa);border-top:2px solid #d4efff88;animation:wave 8s ease-in-out infinite alternate}
+.wave:nth-child(2){bottom:5%;opacity:.65;animation-duration:11s;animation-direction:alternate-reverse}
+.wave:nth-child(3){bottom:-3%;opacity:.5;animation-duration:13s}
+@keyframes wave{from{transform:translateX(-3%) rotate(-2deg) scaleY(.85)}to{transform:translateX(3%) rotate(2deg) scaleY(1.1)}}
+.final-letter{position:relative;z-index:2;width:min(92vw,760px);max-height:67vh;overflow:auto;padding:25px 22px;border-radius:22px;background:#070b16a8;border:1px solid #e8d7ba33;backdrop-filter:blur(12px);text-align:right;line-height:2.15;font-size:clamp(17px,3.7vw,23px);white-space:pre-wrap;box-shadow:0 20px 70px #0008}
+.date-stamp{font:600 30px 'Cormorant Garamond',serif;letter-spacing:.2em;color:#ffe6b5;text-shadow:0 0 24px #fff3b5;margin-top:25px}
+.hidden{display:none!important}
+@media(max-width:520px){.scene{padding:24px 13px 35px}.envelope-wrap{height:290px}.envelope{height:190px}.heart{min-width:68px;min-height:61px;font-size:10px}.final-letter{max-height:62vh}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="music-pill" id="musicPill"><span class="music-dot"></span><span>bizim şarkımız</span></div>
+  <audio id="song" src="song.mp3" loop preload="auto"></audio>
+  <audio id="seaSound" src="sea.mp3" loop preload="none"></audio>
+
+  <section class="scene active" id="envelopeScene">
+    <div>
+      <div class="eyebrow">A LITTLE WORLD, MADE FOR YOU</div><div class="goldline"></div>
+      <div class="envelope-wrap">
+        <div class="envelope" id="envelope">
+          <div class="env-back"></div><div class="env-flap"></div><div class="env-front"></div>
+          <div class="seal">♥</div><div class="envelope-label">3youniii chabinn😍💖</div>
+        </div>
+      </div>
+      <button class="primary" id="openEnvelope">افتحي رسالتك</button>
+      <p class="smallnote">اضغطي على الختم لتبدأ الحكاية</p>
+    </div>
+  </section>
+
+  <section class="scene" id="lockScene">
+    <div class="lock-card glass">
+      <div class="lock-icon">✧</div><div class="eyebrow">A DATE ONLY WE KNOW</div>
+      <h2>ما هو تاريخ بداية حكايتنا؟</h2>
+      <div class="goldline"></div>
+      <div class="date-row">
+        <select id="day"><option value="">اليوم</option></select>
+        <select id="month"><option value="">الشهر</option></select>
+        <select disabled><option>2026</option></select>
+      </div>
+      <div class="error" id="dateError"></div>
+      <button class="primary" id="unlock">افتحي القفل</button>
+    </div>
+  </section>
+
+  <section class="scene" id="welcomeScene">
+    <div><div class="eyebrow">WELCOME TO YOUR WORLD</div><div class="goldline"></div>
+      <h1 class="welcome-title">Naber deniz kızı😍🧜🏻‍♀️</h1>
+      <button class="primary" id="toHearts">اظغطي هنا</button>
+    </div>
+  </section>
+
+  <section class="scene" id="heartsScene">
+    <div class="heart-field" id="heartField"></div>
+    <div style="position:relative;z-index:2;pointer-events:none">
+      <div class="eyebrow">A SKY FULL OF LITTLE WORDS</div>
+      <h2 style="font:500 clamp(25px,5vw,42px) 'Cormorant Garamond',serif;text-shadow:0 0 25px #f46">♡</h2>
+      <p class="smallnote">المسي أي قلب</p>
+      <button class="primary" id="heartContinue" style="pointer-events:auto">كمّلي</button>
+    </div>
+  </section>
+
+  <section class="scene" id="redHeartScene">
+    <div><div class="big-heart" id="bigHeart">♥</div><div class="eyebrow">ONE HEART, ONE MESSAGE</div>
+      <div class="type-text" id="heartMessage"></div>
+      <button class="primary hidden" id="toRose">تابعي المفاجأة</button>
+    </div>
+  </section>
+
+  <section class="scene media-scene" id="roseScene">
+    <div><div class="eyebrow">A FLOWER FOR YOU</div>
+      <div class="media-frame"><video id="roseVideo" src="rose.mp4" playsinline muted loop></video></div>
+      <div class="media-caption">hedhy ahla warda la7la warda fi hyaty🌹🫵</div>
+      <button class="primary" id="toSong">🥹✨ rosi hna habibi</button>
+      <p class="media-help">ضعي فيديو الوردة المتفتحة باسم rose.mp4 داخل نفس مجلد الموقع.</p>
+    </div>
+  </section>
+
+  <section class="scene media-scene" id="songScene">
+    <div><div class="eyebrow">OUR SONG</div><h2 class="media-caption">bizim şarkımız 😍🫀</h2>
+      <div class="glass" style="padding:28px;border-radius:22px;width:min(90vw,420px);margin:20px auto">
+        <div style="font-size:38px;color:#f18ba3">♫</div>
+        <p class="smallnote">الأغنية تبقى مستمرة بين المشاهد</p>
+        <button class="primary" id="playSong">▶ تشغيل الأغنية</button>
+        <button class="primary" id="pauseSong" style="background:#21131e;margin-inline-start:6px">Ⅱ إيقاف</button>
+      </div>
+      <button class="primary" id="toOrange">Zidii rosii hna hayaty🧜🏻‍♀️🫶</button>
+      <p class="media-help">ضعي ملف الأغنية باسم song.mp3 داخل مجلد الموقع. التشغيل يبدأ بعد أول تفاعل مسموح.</p>
+    </div>
+  </section>
+
+  <section class="scene media-scene" id="orangeScene">
+    <div><div class="eyebrow">A LITTLE ORANGE SURPRISE</div>
+      <div class="media-frame"><video id="orangeVideo" src="orange.mp4" playsinline muted loop></video></div>
+      <div class="media-caption">hkayt deniz kızı 🧜🏻‍♀️😍w fraiza 🍓bdt mn hna</div>
+      <button class="primary" id="toOcean">🌹💖zidii hta hna glbouchty</button>
+      <p class="media-help">ضعي فيديو برتقالة حقيقية تنقسم إلى نصفين باسم orange.mp4 داخل نفس المجلد.</p>
+    </div>
+  </section>
+
+  <section class="scene media-scene ocean" id="oceanScene">
+    <div class="wave"></div><div class="wave"></div><div class="wave"></div>
+    <div style="position:relative;z-index:2"><div class="eyebrow">A QUIET PLACE BY THE SEA</div>
+      <div class="media-caption">ahlaa blasaa eand deniztyy🌊💖</div>
+      <button class="primary" id="toHorse">♾️❤️jss ktrt zidi hna hbb</button>
+      <p class="media-help">هذا مشهد أمواج مؤقت؛ سنستبدله بفيديو بحر واقعي باسم ocean.mp4.</p>
+    </div>
+  </section>
+
+  <section class="scene media-scene" id="horseScene">
+    <div><div class="eyebrow">A MOMENT IN MOTION</div>
+      <div class="media-frame"><video id="horseVideo" src="horse.mp4" playsinline muted loop></video></div>
+      <div class="media-caption">zeama thbi 😍🙂lhsan aktr mn fraiza</div>
+      <button class="primary" id="toFinal">Hedhy lkhra deniztyy😍</button>
+      <p class="media-help">ضعي فيديو حصان يركض باسم horse.mp4 داخل نفس المجلد.</p>
+    </div>
+  </section>
+
+  <section class="scene ocean" id="finalScene">
+    <div class="wave"></div><div class="wave"></div><div class="wave"></div>
+    <div style="position:relative;z-index:2;width:100%;display:grid;justify-items:center">
+      <div class="eyebrow">01 · 01 · 2027</div>
+      <button class="primary" id="playSea">تشغيل صوت الأمواج</button>
+      <div class="final-letter" id="finalLetter"></div>
+      <div class="date-stamp">01 / 01 / 2027</div>
+    </div>
+  </section>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const scenes=[...document.querySelectorAll('.scene')];
+function show(id){scenes.forEach(s=>s.classList.toggle('active',s.id===id));window.scrollTo({top:0,behavior:'smooth'});document.querySelectorAll('video').forEach(v=>v.pause());const v=$(id.replace('Scene','Video'));if(v){v.currentTime=0;v.play().catch(()=>{});}}
+const song=$('song'),pill=$('musicPill');
+function startSong(){song.play().then(()=>pill.classList.add('show')).catch(()=>{});}
+$('openEnvelope').onclick=()=>{startSong();$('envelope').classList.add('open');setTimeout(()=>show('lockScene'),1100)};
+for(let i=1;i<=30;i++)$('day').add(new Option(i,i));
+for(let i=1;i<=12;i++)$('month').add(new Option(i,i));
+$('unlock').onclick=()=>{if($('day').value==='23'&&$('month').value==='12'){const card=document.querySelector('.lock-card');card.animate([{transform:'scale(1)',opacity:1},{transform:'scale(1.12)',opacity:0,filter:'blur(12px)'}],{duration:850,fill:'forwards'});setTimeout(()=>show('welcomeScene'),750)}else $('dateError').textContent='حاولي مرة أخرى 💗'};
+$('toHearts').onclick=()=>show('heartsScene');
+const words=['nhbkkk','N3ch9kkk','Amirtyyy','Habibtyyy','Deztyyyy','Bntyyy','Glbouchtyyy','Nbghiiik','Mouttt elikkkk','Ömrüm','Hayatyyy','3soultyyy','Princessty','Lovee uu'];
+const field=$('heartField');
+for(let i=0;i<88;i++){let h=document.createElement('button');h.className='heart';h.textContent=words[i%words.length];h.style.left=(Math.random()*94)+'%';h.style.top=(Math.random()*88)+'%';h.style.setProperty('--dur',(6+Math.random()*7)+'s');h.style.setProperty('--rot',(-12+Math.random()*24)+'deg');h.style.opacity=.65+Math.random()*.35;h.style.scale=(.7+Math.random()*.6);h.onclick=e=>{for(let j=0;j<9;j++){let b=document.createElement('span');b.className='burst';b.textContent='♥';b.style.left=e.clientX+'px';b.style.top=e.clientY+'px';b.style.setProperty('--x',(Math.random()*150-75)+'px');b.style.setProperty('--y',(Math.random()*150-75)+'px');document.body.append(b);setTimeout(()=>b.remove(),950)}};field.append(h)}
+$('heartContinue').onclick=()=>show('redHeartScene');
+const heartText='Habibtyy lghalyaa 😘💖denizty l3sl nhbkkk yesr ysrr glbyy jspr y3jbkk wch drtlk🫶🧜🏻‍♀️🫀';
+$('bigHeart').onclick=()=>{let i=0;const out=$('heartMessage');out.textContent='';const timer=setInterval(()=>{out.textContent=heartText.slice(0,++i);if(i>=heartText.length){clearInterval(timer);$('toRose').classList.remove('hidden')}},48)};
+$('toRose').onclick=()=>show('roseScene');$('toSong').onclick=()=>{startSong();show('songScene')};
+$('playSong').onclick=startSong;$('pauseSong').onclick=()=>{song.pause();pill.classList.remove('show')};
+$('toOrange').onclick=()=>show('orangeScene');$('toOcean').onclick=()=>show('oceanScene');$('toHorse').onclick=()=>show('horseScene');$('toFinal').onclick=()=>show('finalScene');
+$('playSea').onclick=()=>{$('seaSound').play().catch(()=>alert('ضعي ملف sea.mp3 داخل مجلد الموقع.'))};
+const finalText=`Deniztyy lghalyaa hob hyatyy wglbyy amirtyy l3sall ahlaa sodfaa fi hyatyyyy hmdlh lii 3rffttt ahlaa 3sll fdnyaa wahlaa sokrr hmdllh li 3rftt princess wmalakk elaa wkhh lardhh hmdllh lii 3rftkkk whabitkkk mkntch mstnii mn rohii nzid nhb hkaaa wlaa nt3l9 hkaa mn b3dd msraalii mss hmdllh habitt whabiit akthrr mn ayy w9tt habit fihh habitt deniztyyy lghalyaa l3slll samithaa esmm yhblll kifhaaa t3l9ttt bikkkk t3l9tt bsotkkk w3ch9toooo whabitt rohi aktr kii 3ch9touu habit rohii meakk atrr hamdllh rakk dekhlaa meayaa 3amm jdid mlgre mnst3rfch bhd chee ms had lmaraa habibtyy dekhlaa meayaa 3amm jdidd anaa wyahaa mea b3danaaa 2026 kann 3amm bahiii labess ms walaa abhaa mlii t3rfft elaa deniztyyy lghalyaa mlii 3ch9thaaa akttr whabithaaa wjay 2027 inchallah nzidd nhbhaa aktrr wnzidd n3ich meahaa hwayjj yhblouu aktrrr inchallh dimaa nkounou frhaninn whejaa mtfrgbaa leaa b3danaa habibtyyy nhbkk ysrrr inchllh y3jbkkk hedd  l3almmm li drtooo speciall lik mtloumich ilaa lgitii chwy اخطاء املائيىة ğsqq ani nktbbb wnmchyy braa lsll nhbkk ysrrr ysrrr glbouchtyyy rabyy ykhlilkk lyaa ahla drniz kızıı fdnyaa kollll koll 3ammm wnty bkhirr w koll 3ammm wntyyy ahlaa princess wahlaa deniz kızıı fdnyaa😍🌹🌊🌊🌊❤️🫀🫶🫶✨✨🧜🏻‍♀️💖♾️♾️🍓🍓🫂🌊🌊🌹✨😍🫶🌕🌕🥰🌸🌸`;
+const paragraphs=finalText.split(/(?<=\\.)\\s+/);let p=0;
+$('finalLetter').textContent='';function addParagraph(){if(p>=paragraphs.length){$('finalLetter').textContent=finalText;return}let d=document.createElement('p');d.textContent=paragraphs[p++];$('finalLetter').append(d);setTimeout(addParagraph,900)}$('toFinal').addEventListener('click',()=>{show('finalScene');setTimeout(addParagraph,500)});
+</script>
+</body>
+</html>'''
+path = Path("/mnt/data/index.html")
+path.write_text(html, encoding="utf-8")
+print(f"Created {path} ({path.stat().st_size:,} bytes)")
